@@ -1,0 +1,5 @@
+node_modules
+deployer/build
+deployer/.cloudflare
+deployer/cloudflare.config.ts
+deployer/wrangler.config.ts
