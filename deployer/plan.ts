@@ -17,6 +17,10 @@ function plan(): { mode: string; preview?: string; pr?: number; config?: DeployC
     if (event.deleted || process.env.GITHUB_REF_TYPE !== "branch" || (config.branch ?? repo.default_branch) !== branch) return { mode: "skip" };
     return { mode: "production", config };
   }
+  // A content change (a Sanity webhook) or a manual run rebuilds production from the default branch
+  if (["repository_dispatch", "workflow_dispatch"].includes(process.env.GITHUB_EVENT_NAME!)) {
+    return (config.branch ?? repo.default_branch) === process.env.GITHUB_REF_NAME ? { mode: "production", config } : { mode: "skip" };
+  }
   if (process.env.GITHUB_EVENT_NAME === "pull_request") {
     const pr = event.pull_request;
     // Branches from forks never run: their code would build next to deploy credentials
